@@ -1,0 +1,37 @@
+# Core
+python-telegram-bot==21.0.1
+python-dotenv==1.0.1
+aiohttp==3.9.3
+requests==2.31.0
+
+# Polymarket
+py-clob-client>=0.40.0
+web3>=6.15.0
+eth-account>=0.11.0
+
+# AI & LLM
+openai>=1.12.0
+langchain>=0.1.0
+langchain-openai>=0.0.5
+chromadb>=0.4.22
+tiktoken>=0.5.2
+
+# Data & News
+feedparser>=6.0.10
+beautifulsoup4>=4.12.3
+newspaper3k>=0.2.8
+
+# Utilities
+pydantic>=2.5.0
+python-dateutil>=2.8.2
+pytz>=2024.1
+loguru>=0.7.2
+
+# Database
+sqlalchemy>=2.0.25
+aiosqlite>=0.19.0
+
+# Testing
+pytest>=8.0.0
+pytest-asyncio>=0.23.4
+pytest-cov>=4.1.0
