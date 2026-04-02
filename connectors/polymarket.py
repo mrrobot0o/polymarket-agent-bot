@@ -66,19 +66,39 @@ class PolymarketClient:
             return []
     
     async def get_market(self, condition_id: str) -> Optional[Dict[str, Any]]:
-        """Get specific market by condition ID"""
+        """Get specific market by condition ID or slug"""
         if not self.session:
             self.session = aiohttp.ClientSession()
         
         try:
+            # Try by condition ID first
             async with self.session.get(
                 f"{self.gamma_url}/markets/{condition_id}"
             ) as response:
                 if response.status == 200:
                     return await response.json()
-                else:
-                    logger.error(f"Market not found: {condition_id}")
-                    return None
+            
+            # Try searching if direct lookup fails
+            async with self.session.get(
+                f"{self.gamma_url}/markets",
+                params={"slug": condition_id}
+            ) as response:
+                if response.status == 200:
+                    markets = await response.json()
+                    if markets:
+                        return markets[0]
+            
+            # Try partial match
+            markets = await self.get_markets(limit=50)
+            for m in markets:
+                mid = m.get("conditionId") or m.get("id", "")
+                if condition_id.lower() in mid.lower():
+                    return m
+                if condition_id.lower() in m.get("question", "").lower():
+                    return m
+            
+            logger.error(f"Market not found: {condition_id}")
+            return None
         except Exception as e:
             logger.error(f"Error fetching market {condition_id}: {e}")
             return None

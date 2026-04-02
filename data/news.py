@@ -1,6 +1,7 @@
 """
 News Feed Aggregator for Polymarket Analysis
 """
+import asyncio
 import aiohttp
 import feedparser
 from typing import List, Dict, Any, Optional
@@ -64,9 +65,13 @@ class NewsAggregator:
         """Get latest crypto news from RSS feeds"""
         all_articles = []
         
-        for feed_url in self.RSS_FEEDS:
-            articles = await self.fetch_rss(feed_url)
-            all_articles.extend(articles)
+        # Fetch all feeds concurrently
+        tasks = [self.fetch_rss(feed_url) for feed_url in self.RSS_FEEDS]
+        results = await asyncio.gather(*tasks, return_exceptions=True)
+        
+        for result in results:
+            if isinstance(result, list):
+                all_articles.extend(result)
         
         # Sort by recency and limit
         all_articles.sort(
